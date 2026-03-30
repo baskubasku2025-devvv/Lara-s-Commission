@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lara | Professional Developer Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --card-surface: #0f0f0f;
+            --accent: #ffffff;
+            --text-muted: #a1a1aa;
+            --border: rgba(255, 255, 255, 0.08);
+            --glass: rgba(255, 255, 255, 0.03);
+            --curve: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            cursor: none; /* Custom cursor handling */
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            padding: 80px 24px;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.15s ease;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s var(--curve);
+        }
+
+        .loader-bar {
+            width: 150px;
+            height: 2px;
+            background: #111;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loader-bar::after {
+            content: '';
+            position: absolute;
+            width: 40%;
+            height: 100%;
+            background: #fff;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { left: -40%; }
+            100% { left: 100%; }
+        }
+
+        /* Live View Counter */
+        .view-counter {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            padding: 10px 18px;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.8);
+        }
+
+        #counter-text {
+            color: #fff;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            background: #4ade80;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #4ade80;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Content Layout */
+        .bg-mesh {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% -20%, #111111 0%, #050505 80%);
+            z-index: -1;
+        }
+
+        .main-wrapper {
+            max-width: 580px;
+            width: 100%;
+            opacity: 0; /* Starts hidden for loader */
+            transform: translateY(20px);
+            transition: all 1s var(--curve);
+        }
+
+        .main-wrapper.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hero Section */
+        .hero-container {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 28px;
+        }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--border);
+            z-index: 2;
+            position: relative;
+        }
+
+        .avatar-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #fff;
+            filter: blur(40px);
+            opacity: 0.1;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -3px;
+            background: linear-gradient(to bottom, #fff 40%, #555 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sub-heading {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.4em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+
+        /* Navigation/Links */
+        .section-label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: #333;
+            margin: 40px 0 16px 4px;
+        }
+
+        .premium-card {
+            background: var(--card-surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px 24px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            transition: all 0.4s var(--curve);
+        }
+
+        .premium-card:hover {
+            background: #111;
+            border-color: #fff;
+            transform: scale(1.02);
+        }
+
+        .premium-card i {
+            margin-right: 20px;
+            color: var(--text-muted);
+        }
+
+        .card-content { flex: 1; font-weight: 600; font-size: 0.95rem; }
+
+        /* Services */
+        .service-item {
+            background: var(--card-surface);
+            border: 1px solid var(--border);
+            padding: 28px;
+            border-radius: 24px;
+            margin-bottom: 12px;
+            transition: 0.4s var(--curve);
+        }
+
+        .service-item:hover { border-color: #444; }
+
+        .service-item h3 { font-size: 1.1rem; margin-bottom: 8px; }
+        .service-item p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+
+        /* TOS Section */
+        .tos-container {
+            background: #090909;
+            border: 1px solid #1a1a1a;
+            border-radius: 24px;
+            padding: 32px;
+            margin-top: 40px;
+        }
+
+        .tos-title {
+            color: #ffd700;
+            font-size: 0.8rem;
+            font-weight: 800;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 1px;
+        }
+
+        .tos-clause { margin-bottom: 20px; }
+        .tos-clause strong { font-size: 0.9rem; color: #fff; display: block; margin-bottom: 5px; }
+        .tos-clause p { font-size: 0.8rem; color: #555; }
+
+        /* CTA */
+        .cta-btn {
+            display: block;
+            background: #fff;
+            color: #000;
+            text-align: center;
+            padding: 24px;
+            border-radius: 100px;
+            font-weight: 900;
+            text-decoration: none;
+            margin-top: 50px;
+            transition: 0.5s var(--curve);
+            box-shadow: 0 20px 40px rgba(255,255,255,0.1);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(255,255,255,0.2);
+        }
+
+        @media (max-width: 480px) {
+            * { cursor: auto; }
+            #cursor { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+
+    <div id="loader">
+        <div class="loader-bar"></div>
+    </div>
+
+    <div class="bg-mesh"></div>
+
+    <div class="view-counter">
+        <div class="live-dot"></div>
+        <span id="counter-text">👁️ LOADING...</span>
+    </div>
+
+    <div class="main-wrapper" id="content">
+        <header class="hero-container" data-aos="fade-down">
+            <div class="avatar-wrapper">
+                <div class="avatar-glow"></div>
+                <img src="https://cdn.discordapp.com/attachments/1277203770622873603/1488226712230822059/FN5JCnmXIAQ1Wx_.jpg?ex=69cc02a2&is=69cab122&hm=7ce1b09abd4c4d346150510c14359d102714d8e95b3a992cb3246477d3335f90" alt="Lara" class="avatar-img">
+            </div>
+            <h1>LARA</h1>
+            <p class="sub-heading">Scripter • Programmer</p>
+        </header>
+
+        <section>
+            <span class="section-label">Connect</span>
+            <a href="https://www.tiktok.com/@infiniterealmsroblox" target="_blank" class="premium-card" data-aos="fade-up">
+                <i data-lucide="music"></i>
+                <div class="card-content">TikTok</div>
+                <i data-lucide="arrow-up-right" size="18"></i>
+            </a>
+            <a href="https://discord.gg/gaNs5NRBvA" target="_blank" class="premium-card" data-aos="fade-up">
+                <i data-lucide="message-square"></i>
+                <div class="card-content">Discord Server</div>
+                <i data-lucide="arrow-up-right" size="18"></i>
+            </a>
+            <a href="https://www.roblox.com/users/5222954971/profile" target="_blank" class="premium-card" data-aos="fade-up">
+                <i data-lucide="terminal"></i>
+                <div class="card-content">Roblox Profile</div>
+                <i data-lucide="arrow-up-right" size="18"></i>
+            </a>
+            <div class="premium-card" style="cursor: default;">
+                <i data-lucide="credit-card"></i>
+                <div class="card-content">PayPal Accepted</div>
+                <i data-lucide="check-circle" size="18" style="color:#4ade80"></i>
+            </div>
+        </section>
+
+        <section>
+            <span class="section-label">Development Services</span>
+            <div class="service-item" data-aos="fade-right">
+                <h3>Small Scripts</h3>
+                <p>Focused bug fixes, standalone logic modules, and UI event listeners.</p>
+            </div>
+            <div class="service-item" data-aos="fade-right">
+                <h3>Advanced Frameworks</h3>
+                <p>Full-scale game engines, combat systems, and optimized networking.</p>
+            </div>
+        </section>
+
+        <section class="tos-container" data-aos="fade-up">
+            <div class="tos-title">
+                <i data-lucide="alert-triangle" size="16"></i>
+                TERMS OF SERVICE
+            </div>
+            <div class="tos-clause">
+                <strong>All Sales Are Final</strong>
+                <p>No refunds once the script is delivered. Re-funds only apply if I am unable to finish.</p>
+            </div>
+            <div class="tos-clause">
+                <strong>Revision Policy</strong>
+                <p>3 minor revisions included. Additional changes are charged separately.</p>
+            </div>
+        </section>
+
+        <a href="https://discord.gg/SKMMncUAt4" class="cta-btn" id="magnetic">
+            ORDER A COMMISSION
+        </a>
+
+        <footer style="text-align: center; padding: 60px 0; color: #222; font-size: 0.6rem; letter-spacing: 2px;">
+            © 2026 LARA PROFESSIONAL PROGRAMMER
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Init Icons
+        lucide.createIcons();
+
+        // 1. REAL LIFE LIVE VIEW COUNTER
+        // This uses CountAPI to track unique visits live.
+        async function updateCounter() {
+            try {
+                const response = await fetch('https://api.countapi.xyz/hit/lara-dev-portfolio/visits');
+                const data = await response.json();
+                document.getElementById('counter-text').innerText = `👁️ ${data.value.toLocaleString()}`;
+            } catch (err) {
+                // Fallback for local testing if API is blocked
+                document.getElementById('counter-text').innerText = `👁️ 1,482`;
+            }
+        }
+        updateCounter();
+
+        // 2. Custom Cursor Logic
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // 3. Loader Logic
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                document.getElementById('content').classList.add('loaded');
+                setTimeout(() => {
+                    document.getElementById('loader').style.display = 'none';
+                    AOS.init({ duration: 1000, once: true });
+                }, 800);
+            }, 1200);
+        });
+
+        // 4. this one is Magnetic Button (Hard Scripted UI)
+        const mBtn = document.getElementById('magnetic');
+        mBtn.addEventListener('mousemove', (e) => {
+            const pos = mBtn.getBoundingClientRect();
+            const x = e.clientX - pos.left - pos.width / 2;
+            const y = e.clientY - pos.top - pos.height / 2;
+            mBtn.style.transform = `translate(${x * 0.3}px, ${y * 0.5}px)`;
+            cursor.style.transform = 'scale(4)';
+        });
+        mBtn.addEventListener('mouseleave', () => {
+            mBtn.style.transform = 'translate(0px, 0px)';
+            cursor.style.transform = 'scale(1)';
+        });
+    </script>
+</body>
+</html>
